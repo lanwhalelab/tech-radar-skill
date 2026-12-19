@@ -59,11 +59,13 @@ English version: `SKILL.en.md`（英文版；`references/en/` 下是英文参考
 3. **找来源**：
    - 插件/生态目录：本环境的插件目录工具（可用时）；npm registry 搜索（如 `https://registry.npmmirror.com/-/v1/search?text=关键词&size=20` 或对应包源）；其他插件市场、awesome 列表。
    - GitHub：`https://api.github.com/search/repositories?q=<关键词>&sort=stars&order=desc&per_page=10` 或联网搜索。无 token 有时限流，别刷太快；限流就换来源并记录说明。
+   - 扩展源（随附脚本 `scripts/fetch-sources.mjs`，Node 18+ 零依赖）：GitHub Trending → `node scripts/fetch-sources.mjs trending --lang javascript --since weekly`；Hacker News → `node scripts/fetch-sources.mjs hn --query "three.js" --min-points 50 --hours 48`。也可以看 Product Hunt、ArXiv、Hugging Face、Dev.to、Lobsters（端点见 `references/sources.md`）。
+   - **信源分层**：一手 / 官方源（官方博客、release notes、仓库 README / Release、论文原文）优先于社区源（HN、GitHub Trending、Product Hunt、Dev.to、Lobsters）优先于二手转述；每条尽量链到一手源。详见 `references/sources.md`。
    - 圈外：随机换一个不沾兴趣标签的领域去找（声音设计、生成艺术、字体史、材料工艺、物理模拟、硬件 DIY、独立游戏复盘、考古/手工艺、音乐理论等）；来源可含 Hacker News、独立游戏开发日志、设计博客。
    - 候选要打开 README / 元数据核对；优先 1 年内有更新、有 star、有 README 的。
    - `exclude_keywords` 命中的直接跳过。
-4. **挑条目**：相关内容 `report.relevant_min`–`relevant_max` 条；圈外 `offbeat.per_issue` 条（周日按 `sunday_extra` 加）；总数在 `report.total_min`–`total_max`。
-5. **写日报**：`<report.output_dir>/日报-YYYYMMDD.md`，正文观点式 + 元数据附录（模板见 `references/report-template.md`）。
+4. **挑条目（先打分再挑）**：每个候选按三项各 1–5 分——**相关**（贴合今天方面）、**新鲜**（近 1 年更新或新发布）、**料实**（有 README / 文档 / 演示、能上手）；按总分排序取前面条数，打分明细写进日报附录。相关内容 `report.relevant_min`–`relevant_max` 条；圈外 `offbeat.per_issue` 条（周日按 `sunday_extra` 加）；总数在 `report.total_min`–`total_max`。低分不硬塞。
+5. **写日报**：`<report.output_dir>/日报-YYYYMMDD.md`，正文观点式 + 元数据附录（模板见 `references/report-template.md`）；开头标「数据截至 YYYY-MM-DD HH:MM（时区）」，抓不到 / 过期就直说。
 6. **更新记录**：条目追加进 `<report.output_dir>/记录.md`（模板见 `references/record-template.md`）。
 7. **汇报**：最终回复用简短版——2–3 条相关 + 至少 1 条圈外 + 一行跟进 + 日报路径。
 
@@ -76,6 +78,10 @@ English version: `SKILL.en.md`（英文版；`references/en/` 下是英文参考
 - 完整元数据（许可证、依赖/体积、更新时间、权限/联网行为、核对情况）写进日报附录。
 - 末尾留一句可选跟进。
 - 反信息茧房规则见 `references/style-guide.md`。
+
+## 四象限视图（可选）
+
+记录攒到一定数量后，把 `记录.md` 内容粘贴 / 上传到 `radar-view.html`（单文件离线），生成四象限雷达图：象限 = 插件 / 仓库 / 文章 / 圈外；圈层 = 采纳 / 试用 / 评估 / 暂缓（状态映射：已安装 → 采纳；值得看 / 值得读 → 试用；先记着 → 评估；已放弃 / 暂缓 → 暂缓；读不懂默认评估，可在页面逐条改）。用户想看「积累下来的推荐分布」或做汇报时可用。
 
 ## 工具不可用时
 
