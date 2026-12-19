@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "language": "zh",
+  "interests": [
+    {
+      "id": "int-1",
+      "label": "设计工具 / PPT / 排版 / 字体",
+      "keywords": ["design tool", "typography", "presentation", "layout", "font"]
+    },
+    {
+      "id": "int-2",
+      "label": "AI 插件 / 技能 / MCP",
+      "keywords": ["ai plugin", "mcp", "agent skill", "llm tool"]
+    },
+    {
+      "id": "int-3",
+      "label": "3D 建模 / Blender",
+      "keywords": ["blender addon", "3d modeling", "rigging", "sculpt"]
+    },
+    {
+      "id": "int-4",
+      "label": "游戏开发 / three.js",
+      "keywords": ["three.js", "game dev", "webgl", "game engine"]
+    },
+    {
+      "id": "int-5",
+      "label": "视频 / MG",
+      "keywords": ["motion graphics", "video editing", "after effects"]
+    },
+    {
+      "id": "int-6",
+      "label": "写作 / 知识管理",
+      "keywords": ["writing tool", "markdown", "note taking"]
+    }
+  ],
+  "rotation": "rotate",
+  "offbeat": {
+    "per_issue": 1,
+    "sunday_extra": 1,
+    "exploration_theme": ""
+  },
+  "report": {
+    "relevant_min": 2,
+    "relevant_max": 3,
+    "total_min": 3,
+    "total_max": 5,
+    "style": "opinion",
+    "output_dir": "tech-radar",
+    "appendix_metadata": true
+  },
+  "exclude_keywords": [],
+  "schedule": {
+    "frequency": "daily",
+    "weekday": null,
+    "time": "21:30",
+    "timezone": "Asia/Shanghai",
+    "target": "this_session"
+  }
+}
