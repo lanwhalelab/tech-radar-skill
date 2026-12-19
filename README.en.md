@@ -25,16 +25,22 @@ tech-radar-skill/
 ├── README.en.md                 English README (this file)
 ├── config.example.json          Full config example
 ├── radar-form.html              Single-file config builder (offline, zh/en switchable)
+├── radar-view.html              Four-quadrant radar view (offline; imports 记录.md)
 ├── preview.png                  Screenshot of the config builder
+├── preview-radar.png            Screenshot of the four-quadrant view
 ├── LICENSE
+├── scripts/
+│   └── fetch-sources.mjs        GitHub Trending / Hacker News fetchers (Node 18+, zero deps)
 ├── references/
 │   ├── setup-and-schedule.md    First-time onboarding / scheduling rules (zh)
 │   ├── style-guide.md           Opinion style + anti-echo-chamber (zh)
+│   ├── sources.md               Source tiers / relevance scoring / extra sources (zh)
 │   ├── report-template.md       Daily report template (zh)
 │   ├── record-template.md       Recommendation record template (zh)
 │   └── en/
 │       ├── setup-and-schedule.md
 │       ├── style-guide.md
+│       ├── sources.md
 │       ├── report-template.md
 │       └── record-template.md
 └── examples/
@@ -92,6 +98,20 @@ Written under the workspace `tech-radar/` by default (change `report.output_dir`
 
 - **DSH (DeepSeek Harness)**: `schedule_create` can write the task into the current conversation (`target: this_session`); its `prompt` references this skill's `SKILL.en.md` path and the config path.
 - **Other agents**: if they have scheduling / loop / cron abilities, follow the same rule (preview → user agrees → create); if not, output a copyable task prompt for the user to add manually.
+
+## Enhancements
+
+- **Source tiers**: official / primary sources before community sources before secondary write-ups; see `references/en/sources.md`.
+- **Extra sources**: bundled `scripts/fetch-sources.mjs` (Node 18+, zero deps) fetches GitHub Trending and Hacker News:
+  ```
+  node scripts/fetch-sources.mjs trending --lang javascript --since weekly
+  node scripts/fetch-sources.mjs hn --query "three.js" --min-points 50 --hours 48
+  ```
+- **Relevance scoring**: score each candidate 1–5 on relevance / freshness / substance, sort and pick the top; the scoring table goes in the report appendix.
+- **Data timestamp**: the report starts with "Data as of YYYY-MM-DD HH:MM".
+- **Four-quadrant view**: once the record grows, paste/upload `记录.md` into `radar-view.html` (offline single file) to get a "plugins / repos / articles / offbeat × adopt / trial / assess / hold" radar; change rings per item on the page.
+
+![Four-quadrant view](preview-radar.png)
 
 ## Safety & privacy
 
