@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术雷达 · 配置生成器</title>
+<style>
+  :root{
+    --bg:#f4f0e6; --panel:#fbf9f2; --ink:#22201b; --muted:#6f6a5d;
+    --line:#d7d0be; --accent:#2f5d50; --accent-ink:#fdfcf8; --warn:#9a3b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+  header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13.5px;max-width:760px}
+  .langswitch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:0 0 auto;background:#fff}
+  .langswitch button{border:0;border-radius:0;padding:5px 13px;font-size:12.5px;background:transparent;color:var(--muted)}
+  .langswitch button.on{background:var(--accent);color:var(--accent-ink)}
+  main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;max-width:1180px;margin:16px auto 40px;padding:0 24px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+  h2{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:24px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  h2:first-child{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px;background:#fff;color:var(--ink);transition:background .15s,color .15s,border-color .15s}
+  .chip input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .chip input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .row.auto{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  @media(max-width:520px){.row{grid-template-columns:1fr}}
+  label.field{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+  input[type=text],input[type=number],input[type=time],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit;color:var(--ink)}
+  textarea{resize:vertical;min-height:68px}
+  textarea.code{font:12.5px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;background:#f7f5ee}
+  button{cursor:pointer;font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:8px 14px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button:hover{border-color:var(--accent)}
+  .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+  .msg{font-size:13px;color:var(--warn)}
+  .hint{font-size:12.5px;color:var(--muted);margin-bottom:8px;min-height:1.2em}
+  .out-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .out-label{display:block;font-size:12.5px;color:var(--muted);margin:14px 0 4px}
+  .hidden{display:none}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 36px;color:var(--muted);font-size:12.5px}
+  footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div>
+      <h1 id="pageTitle">技术雷达 · 配置生成器</h1>
+      <p id="pageSubtitle"></p>
+    </div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" id="langZh" class="on">中文</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <form id="form" onsubmit="return false">
+      <h2 data-i18n="h2Aspects">想要推荐的方面</h2>
+      <div class="chips" id="chips"></div>
+      <label class="field" for="customInterests" style="margin-top:12px" data-i18n="customLabel"></label>
+      <textarea id="customInterests" data-i18n-ph="customPh"></textarea>
+
+      <h2 data-i18n="h2Rhythm">节奏与条数</h2>
+      <div class="row">
+        <div>
+          <label class="field" for="rotation" data-i18n="rotation"></label>
+          <select id="rotation">
+            <option value="rotate" selected data-i18n="rotRotate"></option>
+            <option value="all" data-i18n="rotAll"></option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="language" data-i18n="lang"></label>
+          <select id="language">
+            <option value="zh" selected>中文</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+      <div class="row auto">
+        <div>
+          <label class="field" for="relevantMin" data-i18n="relMin"></label>
+          <input id="relevantMin" type="number" min="1" max="10" value="2">
+        </div>
+        <div>
+          <label class="field" for="relevantMax" data-i18n="relMax"></label>
+          <input id="relevantMax" type="number" min="1" max="10" value="3">
+        </div>
+        <div>
+          <label class="field" for="offbeatPerIssue" data-i18n="offbeat"></label>
+          <input id="offbeatPerIssue" type="number" min="0" max="10" value="1">
+        </div>
+      </div>
+      <label class="chip" style="margin-bottom:12px">
+        <input id="sundayExtra" type="checkbox" checked>
+        <span data-i18n="sunday"></span>
+      </label>
+      <div class="row">
+        <div>
+          <label class="field" for="explorationTheme" data-i18n="theme"></label>
+          <input id="explorationTheme" type="text" data-i18n-ph="themePh">
+        </div>
+        <div>
+          <label class="field" for="outputDir" data-i18n="outDir"></label>
+          <input id="outputDir" type="text" value="tech-radar">
+        </div>
+      </div>
+      <label class="field" for="excludeKeywords" data-i18n="exclude"></label>
+      <textarea id="excludeKeywords" data-i18n-ph="excludePh"></textarea>
+
+      <h2 data-i18n="h2Auto">自动化任务</h2>
+      <div class="row auto">
+        <div>
+          <label class="field" for="frequency" data-i18n="freq"></label>
+          <select id="frequency">
+            <option value="daily" selected data-i18n="fDaily"></option>
+            <option value="weekdays" data-i18n="fWeekdays"></option>
+            <option value="weekly" data-i18n="fWeekly"></option>
+          </select>
+        </div>
+        <div id="weekdayField" class="hidden">
+          <label class="field" for="weekday" data-i18n="weekday"></label>
+          <select id="weekday">
+            <option value="1" data-i18n="w1"></option>
+            <option value="2" data-i18n="w2"></option>
+            <option value="3" data-i18n="w3"></option>
+            <option value="4" data-i18n="w4"></option>
+            <option value="5" data-i18n="w5"></option>
+            <option value="6" data-i18n="w6"></option>
+            <option value="0" data-i18n="w0"></option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="time" data-i18n="time"></label>
+          <input id="time" type="time" value="21:30">
+        </div>
+        <div>
+          <label class="field" for="timezone" data-i18n="tz"></label>
+          <input id="timezone" type="text" value="Asia/Shanghai">
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="field" for="target" data-i18n="target"></label>
+        <select id="target">
+          <option value="this_session" selected data-i18n="tThis"></option>
+          <option value="new" data-i18n="tNew"></option>
+          <option value="new_once" data-i18n="tNewOnce"></option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnGen" class="primary" data-i18n="btnGen"></button>
+        <button type="button" id="btnReset" data-i18n="btnReset"></button>
+        <span id="msg" class="msg"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="h2Output">输出</h2>
+    <div class="out-actions">
+      <button type="button" id="btnDownload" data-i18n="btnDownload"></button>
+      <button type="button" id="btnCopyConfig" data-i18n="btnCopyConfig"></button>
+      <button type="button" id="btnCopyPrompt" data-i18n="btnCopyPrompt"></button>
+    </div>
+    <div id="outHint" class="hint"></div>
+    <label class="out-label" for="outConfig">tech-radar.config.json</label>
+    <textarea id="outConfig" class="code" rows="17" readonly></textarea>
+    <label class="out-label" for="outPrompt" data-i18n="outPromptLabel"></label>
+    <textarea id="outPrompt" class="code" rows="12" readonly></textarea>
+  </section>
+</main>
+<footer>
+  <p data-i18n="footer1"></p>
+  <p data-i18n="footer2"></p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  var I18N = {
+    zh: {
+      pageTitle: '技术雷达 · 配置生成器',
+      pageSubtitle: '填你想要的方面，生成 tech-radar.config.json 和一段可贴给 AI 的启用提示词。单文件离线，不联网、不上传任何内容。',
+      h2Aspects: '想要推荐的方面',
+      customLabel: '自定义方面（每行一个：名称｜关键词，关键词逗号分隔）',
+      customPh: '例：电子音乐制作｜electronic music, dsp, synth',
+      h2Rhythm: '节奏与条数',
+      rotation: '方面轮换',
+      rotRotate: '按星期轮换（每天 1–2 个方面）',
+      rotAll: '每天覆盖全部方面',
+      lang: '日报语言',
+      relMin: '每期相关·最少',
+      relMax: '每期相关·最多',
+      offbeat: '每期圈外条数',
+      sunday: '周日再加 1 条反信息茧房',
+      theme: '每周探索主题（可选）',
+      themePh: '例：材料工艺 / 声音',
+      outDir: '输出目录',
+      exclude: '排除关键词（逗号或换行分隔，可选）',
+      excludePh: '例：NFT, 炒币',
+      h2Auto: '自动化任务',
+      freq: '频率',
+      fDaily: '每天',
+      fWeekdays: '工作日',
+      fWeekly: '每周一次',
+      weekday: '每周几',
+      w0: '周日', w1: '周一', w2: '周二', w3: '周三', w4: '周四', w5: '周五', w6: '周六',
+      time: '运行时间（每天几点）',
+      tz: '时区',
+      target: '投递到哪',
+      tThis: '当前对话（this_session）',
+      tNew: '新会话（new）',
+      tNewOnce: '首次新建（new_once）',
+      btnGen: '生成配置',
+      btnReset: '重置为默认',
+      msgNoAspect: '请至少选一个关注方面，或在「自定义方面」里填一个。',
+      msgGenFirst: '先生成一次再复制。',
+      msgGenFirstDownload: '先生成一次再下载。',
+      copied: '已复制',
+      manualCopy: '请手动复制',
+      h2Output: '输出',
+      btnDownload: '下载 config.json',
+      btnCopyConfig: '复制配置',
+      btnCopyPrompt: '复制启用提示词',
+      outPromptLabel: '给 AI 的启用提示词（复制后贴给装了这个 skill 的 AI）',
+      generated: '已生成：',
+      footer1: '把生成的配置交给 AI（或直接复制启用提示词贴给它）。AI 会先把将要创建的定时任务展示给你，等你回复「同意」后才创建；只调研推荐，不安装任何东西。',
+      footer2: '本页面不联网、不上传内容；配置只保存在你的浏览器里。'
+    },
+    en: {
+      pageTitle: 'Tech Radar · Config Builder',
+      pageSubtitle: 'Pick the topics you want, generate tech-radar.config.json and an enable prompt to paste to your AI. Single file, offline, nothing is uploaded.',
+      h2Aspects: 'Topics you want',
+      customLabel: 'Custom topics (one per line: name | keywords, comma-separated)',
+      customPh: 'e.g. Electronic music production | electronic music, dsp, synth',
+      h2Rhythm: 'Pace & counts',
+      rotation: 'Topic rotation',
+      rotRotate: 'Rotate by weekday (1–2 topics per run)',
+      rotAll: 'Cover all topics every run',
+      lang: 'Report language',
+      relMin: 'Related per issue · min',
+      relMax: 'Related per issue · max',
+      offbeat: 'Offbeat items per issue',
+      sunday: 'Add 1 anti-echo-chamber item on Sundays',
+      theme: 'Weekly exploration theme (optional)',
+      themePh: 'e.g. Materials / Sound',
+      outDir: 'Output directory',
+      exclude: 'Exclude keywords (comma or newline separated, optional)',
+      excludePh: 'e.g. NFT, crypto',
+      h2Auto: 'Automation task',
+      freq: 'Frequency',
+      fDaily: 'Daily',
+      fWeekdays: 'Weekdays',
+      fWeekly: 'Weekly',
+      weekday: 'Day of week',
+      w0: 'Sunday', w1: 'Monday', w2: 'Tuesday', w3: 'Wednesday', w4: 'Thursday', w5: 'Friday', w6: 'Saturday',
+      time: 'Run time (hour / minute)',
+      tz: 'Timezone',
+      target: 'Deliver to',
+      tThis: 'This conversation (this_session)',
+      tNew: 'New conversation (new)',
+      tNewOnce: 'New conversation, reused (new_once)',
+      btnGen: 'Generate',
+      btnReset: 'Reset',
+      msgNoAspect: 'Select at least one topic, or add a custom one.',
+      msgGenFirst: 'Generate first before copying.',
+      msgGenFirstDownload: 'Generate first before downloading.',
+      copied: 'Copied',
+      manualCopy: 'Copy manually',
+      h2Output: 'Output',
+      btnDownload: 'Download config.json',
+      btnCopyConfig: 'Copy config',
+      btnCopyPrompt: 'Copy enable prompt',
+      outPromptLabel: 'Enable prompt for your AI (paste it to an AI with this skill installed)',
+      generated: 'Generated: ',
+      footer1: 'Hand the config to your AI (or paste the enable prompt). The AI will first show you the scheduled task it is about to create; it only creates it after you reply "agree", and it only researches and recommends — nothing is installed.',
+      footer2: 'This page makes no network requests and uploads nothing; your config stays in your browser.'
+    }
+  };
+
+  var PRESETS = [
+    { id: 'design', zh: '设计工具 / PPT / 排版 / 字体', en: 'Design tools / slides / layout / typography', keywords: ['design tool', 'typography', 'presentation', 'layout', 'font'] },
+    { id: 'ai-tools', zh: 'AI 插件 / 技能 / MCP', en: 'AI plugins / skills / MCP', keywords: ['ai plugin', 'mcp', 'agent skill', 'llm tool'] },
+    { id: '3d', zh: '3D 建模 / Blender', en: '3D modeling / Blender', keywords: ['blender addon', '3d modeling', 'rigging', 'sculpt'] },
+    { id: 'gamedev', zh: '游戏开发 / three.js', en: 'Game dev / three.js', keywords: ['three.js', 'game dev', 'webgl', 'game engine'] },
+    { id: 'video', zh: '视频 / MG', en: 'Video / motion graphics', keywords: ['motion graphics', 'video editing', 'after effects'] },
+    { id: 'writing', zh: '写作 / 知识管理', en: 'Writing / knowledge management', keywords: ['writing tool', 'markdown', 'note taking'] },
+    { id: 'hardware', zh: '硬件 / DIY', en: 'Hardware / DIY', keywords: ['hardware diy', 'microcontroller', '3d printing', 'keyboard'] },
+    { id: 'dataviz', zh: '科学可视化 / 数据', en: 'Scientific visualization / data', keywords: ['data visualization', 'scientific visualization', 'chart'] },
+    { id: 'sound', zh: '声音设计', en: 'Sound design', keywords: ['sound design', 'audio tool', 'synthesis'] }
+  ];
+
+  var uiLang = 'zh';
+
+  function $(id) { return document.getElementById(id); }
+
+  function t(key) {
+    return (I18N[uiLang] && I18N[uiLang][key]) || I18N.zh[key] || key;
+  }
+
+  function parseKeywords(s) {
+    return String(s || '').split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function parseList(s) {
+    return String(s || '').split(/[\n,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function clampInt(v, min, max, fallback) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function freqText(freq, lang) {
+    var map = {
+      zh: { daily: '每天', weekdays: '工作日', weekly: '每周一次' },
+      en: { daily: 'Daily', weekdays: 'Weekdays', weekly: 'Weekly' }
+    };
+    return (map[lang] || map.zh)[freq] || freq;
+  }
+
+  function weekdayText(day, lang) {
+    var zh = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    var en = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return (lang === 'en' ? en : zh)[day] || String(day);
+  }
+
+  function buildConfig(state) {
+    var interests = (state.interests || []).map(function (it, i) {
+      return {
+        id: 'int-' + (i + 1),
+        label: it.label,
+        keywords: it.keywords || []
+      };
+    });
+    var relevantMin = clampInt(state.relevantMin, 1, 10, 2);
+    var relevantMax = clampInt(state.relevantMax, relevantMin, 10, Math.max(relevantMin, 3));
+    var offbeat = clampInt(state.offbeatPerIssue, 0, 10, 1);
+    var sundayExtra = state.sundayExtra ? 1 : 0;
+    var frequency = state.frequency || 'daily';
+    return {
+      version: 1,
+      language: state.language || 'zh',
+      interests: interests,
+      rotation: state.rotation === 'all' ? 'all' : 'rotate',
+      offbeat: {
+        per_issue: offbeat,
+        sunday_extra: sundayExtra,
+        exploration_theme: String(state.explorationTheme || '').trim()
+      },
+      report: {
+        relevant_min: relevantMin,
+        relevant_max: relevantMax,
+        total_min: relevantMin + offbeat,
+        total_max: relevantMax + offbeat + sundayExtra,
+        style: 'opinion',
+        output_dir: String(state.outputDir || '').trim() || 'tech-radar',
+        appendix_metadata: true
+      },
+      exclude_keywords: state.exclude || [],
+      schedule: {
+        frequency: frequency,
+        weekday: frequency === 'weekly' ? clampInt(state.weekday, 0, 6, 0) : null,
+        time: /^\d{2}:\d{2}$/.test(state.time || '') ? state.time : '21:30',
+        timezone: String(state.timezone || '').trim() || 'Asia/Shanghai',
+        target: state.target || 'this_session'
+      }
+    };
+  }
+
+  function whenText(s, lang) {
+    var f = freqText(s.frequency, lang);
+    var wd = s.weekday != null
+      ? (lang === 'en' ? ' (' + weekdayText(s.weekday, lang) + ')' : '（' + weekdayText(s.weekday, lang) + '）')
+      : '';
+    return f + wd + ' ' + s.time + (lang === 'en' ? ' (' + s.timezone + ')' : '（' + s.timezone + '）');
+  }
+
+  function buildPrompt(cfg, lang) {
+    var l = lang === 'en' ? 'en' : 'zh';
+    var json = JSON.stringify(cfg, null, 2);
+    var when = whenText(cfg.schedule, l);
+    if (l === 'en') {
+      return [
+        'Enable the tech-radar skill (tech-radar). Please read this skill first and follow its first-time onboarding flow:',
+        'Run time: ' + when,
+        '1. Based on the config below, show me the scheduled task you are about to create (task name, frequency and time, delivery target, task prompt, output location).',
+        '2. Wait for my explicit "agree" before creating the automation task (delivery target is in schedule.target: this_session = this conversation; map other values to your environment as appropriate).',
+        '3. Research and recommend only — do not install, enable, or change any configuration.',
+        '',
+        '```json',
+        json,
+        '```',
+        ''
+      ].join('\n');
+    }
+    return [
+      '我要启用技术雷达 skill（tech-radar）。请先读这个 skill，按它的「首次启用」流程走：',
+      '运行时间：' + when,
+      '1. 根据下面的配置，整理出将要创建的定时任务展示给我（任务名、频率与时间、投到哪、任务 prompt、写入位置）；',
+      '2. 等我回复「同意」后，再按它创建自动化任务（投递目标见 schedule.target：this_session = 当前对话，其他值按你的环境习惯处理）；',
+      '3. 只做调研推荐，不安装、不启用、不改任何配置。',
+      '',
+      '```json',
+      json,
+      '```',
+      ''
+    ].join('\n');
+  }
+
+  function hintText(cfg) {
+    var s = cfg.schedule;
+    var sunday = cfg.offbeat.sunday_extra ? (uiLang === 'en' ? ' · Sundays +1' : ' · 周日 +1') : '';
+    var when = whenText(s, uiLang);
+    if (uiLang === 'en') {
+      return 'Generated: ' + cfg.interests.length + ' topics · related ' + cfg.report.relevant_min + '–' + cfg.report.relevant_max +
+        ' · offbeat ' + cfg.offbeat.per_issue + sunday + ' · ' + when;
+    }
+    return '已生成：' + cfg.interests.length + ' 个方面 · 每期相关 ' + cfg.report.relevant_min + '–' + cfg.report.relevant_max +
+      ' 条 · 圈外 ' + cfg.offbeat.per_issue + ' 条' + sunday + ' · ' + when;
+  }
+
+  function collectState() {
+    var interests = [];
+    var chips = document.querySelectorAll('#chips input[data-preset]:checked');
+    for (var i = 0; i < chips.length; i++) {
+      interests.push({
+        label: chips[i].dataset.label,
+        keywords: parseKeywords(chips[i].dataset.keywords)
+      });
+    }
+    var customLines = $('customInterests').value.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    customLines.forEach(function (line) {
+      var parts = line.split(/[｜|]/);
+      var label = (parts[0] || '').trim();
+      if (!label) return;
+      interests.push({ label: label, keywords: parseKeywords(parts[1] || '') });
+    });
+    return {
+      language: $('language').value,
+      interests: interests,
+      rotation: $('rotation').value,
+      relevantMin: $('relevantMin').value,
+      relevantMax: $('relevantMax').value,
+      offbeatPerIssue: $('offbeatPerIssue').value,
+      sundayExtra: $('sundayExtra').checked,
+      explorationTheme: $('explorationTheme').value,
+      exclude: parseList($('excludeKeywords').value),
+      outputDir: $('outputDir').value,
+      frequency: $('frequency').value,
+      weekday: $('weekday').value,
+      time: $('time').value,
+      timezone: $('timezone').value,
+      target: $('target').value
+    };
+  }
+
+  function syncWeekday() {
+    var wf = $('weekdayField');
+    if ($('frequency').value === 'weekly') wf.classList.remove('hidden');
+    else wf.classList.add('hidden');
+  }
+
+  function generate() {
+    var msg = $('msg');
+    msg.textContent = '';
+    var state = collectState();
+    syncWeekday();
+    if (!state.interests.length) {
+      msg.textContent = t('msgNoAspect');
+      $('outConfig').value = '';
+      $('outPrompt').value = '';
+      $('outHint').textContent = '';
+      return;
+    }
+    var cfg = buildConfig(state);
+    $('outConfig').value = JSON.stringify(cfg, null, 2);
+    $('outPrompt').value = buildPrompt(cfg, uiLang);
+    $('outHint').textContent = hintText(cfg);
+  }
+
+  function renderChips(keepChecked) {
+    var box = $('chips');
+    var checked = {};
+    if (keepChecked) {
+      box.querySelectorAll('input[data-preset]:checked').forEach(function (c) { checked[c.value] = true; });
+    }
+    box.innerHTML = '';
+    PRESETS.forEach(function (p) {
+      var label = document.createElement('label');
+      label.className = 'chip';
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = p.id;
+      input.dataset.preset = p.id;
+      var lang = uiLang === 'en' ? p.en : p.zh;
+      input.dataset.label = lang;
+      input.dataset.keywords = p.keywords.join(',');
+      if (checked[p.id]) input.checked = true;
+      var span = document.createElement('span');
+      span.textContent = lang;
+      label.appendChild(input);
+      label.appendChild(span);
+      box.appendChild(label);
+    });
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = uiLang === 'en' ? 'en' : 'zh-CN';
+    $('pageTitle').textContent = t('pageTitle');
+    $('pageSubtitle').textContent = t('pageSubtitle');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+      el.placeholder = t(el.dataset.i18nPh);
+    });
+    $('langZh').classList.toggle('on', uiLang === 'zh');
+    $('langEn').classList.toggle('on', uiLang === 'en');
+  }
+
+  function setUiLang(lang) {
+    uiLang = lang === 'en' ? 'en' : 'zh';
+    renderChips(true);
+    applyI18n();
+    $('language').value = uiLang;
+    generate();
+  }
+
+  function flash(btn, text) {
+    var old = btn.textContent;
+    btn.textContent = text;
+    window.setTimeout(function () { btn.textContent = old; }, 1200);
+  }
+
+  function copyFrom(id, btn) {
+    var ta = $(id);
+    var text = ta.value;
+    if (!text) { $('msg').textContent = t('msgGenFirst'); return; }
+    function fallback() {
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      flash(btn, ok ? t('copied') : t('manualCopy'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash(btn, t('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function downloadConfig() {
+    var text = $('outConfig').value;
+    if (!text) { $('msg').textContent = t('msgGenFirstDownload'); return; }
+    var blob = new Blob([text + '\n'], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'tech-radar.config.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function init() {
+    renderChips(false);
+    applyI18n();
+    $('form').addEventListener('input', generate);
+    $('form').addEventListener('change', generate);
+    $('btnGen').addEventListener('click', generate);
+    $('btnReset').addEventListener('click', function () {
+      $('form').reset();
+      $('language').value = uiLang;
+      generate();
+    });
+    $('langZh').addEventListener('click', function () { setUiLang('zh'); });
+    $('langEn').addEventListener('click', function () { setUiLang('en'); });
+    $('btnCopyConfig').addEventListener('click', function () { copyFrom('outConfig', this); });
+    $('btnCopyPrompt').addEventListener('click', function () { copyFrom('outPrompt', this); });
+    $('btnDownload').addEventListener('click', downloadConfig);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }
+
+  globalThis.__radar = {
+    buildConfig: buildConfig,
+    buildPrompt: buildPrompt,
+    parseKeywords: parseKeywords,
+    parseList: parseList,
+    freqText: freqText,
+    weekdayText: weekdayText
+  };
+})();
+</script>
+</body>
+</html>
