@@ -57,11 +57,13 @@ When the user first asks you to enable/use the tech radar (or has just installed
 3. **Find sources**:
    - Plugin/ecosystem directories: this environment's plugin-directory tool (when available); npm registry search (e.g. `https://registry.npmmirror.com/-/v1/search?text=keyword&size=20` or the matching registry); other plugin marketplaces, awesome lists.
    - GitHub: `https://api.github.com/search/repositories?q=<keyword>&sort=stars&order=desc&per_page=10` or web search. Unauthenticated access may be rate-limited; don't hammer it; if limited, switch sources and note it.
+   - Extra sources (bundled script `scripts/fetch-sources.mjs`, Node 18+, zero deps): GitHub Trending → `node scripts/fetch-sources.mjs trending --lang javascript --since weekly`; Hacker News → `node scripts/fetch-sources.mjs hn --query "three.js" --min-points 50 --hours 48`. Also consider Product Hunt, ArXiv, Hugging Face, Dev.to, Lobsters (endpoints in `references/en/sources.md`).
+   - **Source tiers**: primary / official sources (official blog, release notes, repo README / Release, paper) before community sources (HN, GitHub Trending, Product Hunt, Dev.to, Lobsters) before secondary write-ups; link each item to a primary source when possible. See `references/en/sources.md`.
    - Offbeat: pick a random domain unrelated to the user's topics (sound design, generative art, typography history, materials/craft, physics simulation, hardware DIY, indie game postmortems, archaeology/craft, music theory, ...); sources may include Hacker News, indie game dev logs, design blogs.
    - Open the README / metadata to verify candidates; prefer repos updated within 1 year, with stars and a README.
    - Skip anything matching `exclude_keywords`.
-4. **Choose items**: related `report.relevant_min`–`relevant_max`; offbeat `offbeat.per_issue` (plus `sunday_extra` on Sundays); total within `report.total_min`–`total_max`.
-5. **Write the daily report**: `<report.output_dir>/日报-YYYYMMDD.md`, opinion-style body + metadata appendix (template: `references/en/report-template.md`). The file names `日报-YYYYMMDD.md` and `记录.md` stay Chinese for compatibility across both language versions.
+4. **Choose items (score before picking)**: score each candidate 1–5 on **relevance** (fits today's topics), **freshness** (updated within a year or just released), and **substance** (README / docs / demo; usable); sort by total and take the top ones; put the scoring table in the report appendix. Related `report.relevant_min`–`relevant_max`; offbeat `offbeat.per_issue` (plus `sunday_extra` on Sundays); total within `report.total_min`–`total_max`. Don't pad with low scorers.
+5. **Write the daily report**: `<report.output_dir>/日报-YYYYMMDD.md`, opinion-style body + metadata appendix (template: `references/en/report-template.md`); start with "Data as of: YYYY-MM-DD HH:MM (timezone)"; say so when data cannot be fetched or is stale. The file names `日报-YYYYMMDD.md` and `记录.md` stay Chinese for compatibility across both language versions.
 6. **Update the record**: append items to `<report.output_dir>/记录.md` (template: `references/en/record-template.md`).
 7. **Summarize**: final reply is the short version — 2–3 related + at least 1 offbeat + one follow-up line + report path.
 
@@ -74,6 +76,10 @@ When the user first asks you to enable/use the tech radar (or has just installed
 - Full metadata (license, dependencies/size, last update, permissions/network, verification) goes to the report appendix.
 - End with one optional follow-up line.
 - Anti-echo-chamber rules: `references/en/style-guide.md`.
+
+## Four-quadrant view (optional)
+
+Once the record has enough entries, paste / upload `记录.md` into `radar-view.html` (single file, offline) to render a four-quadrant radar: quadrants = plugins / repos / articles / offbeat; rings = adopt / trial / assess / hold (status mapping: 已安装 → adopt; 值得看 / 值得读 → trial; 先记着 → assess; 已放弃 / 暂缓 → hold; unrecognized defaults to assess and can be changed per item on the page). Useful when the user wants to see the distribution of accumulated recommendations or for a presentation.
 
 ## When tools are unavailable
 
