@@ -1,6 +1,6 @@
 # Tech Radar · YYYY-MM-DD (Day of week)
 
-> Today's topics: <topics from the config rotation>. Research only — nothing installed, no configuration changed.
+> Data as of: YYYY-MM-DD HH:MM (timezone). Today's topics: <topics from the config rotation>. Research only — nothing installed, no configuration changed.
 
 ## Picks
 
@@ -29,6 +29,13 @@
 | Item | Type | Maintainer | License | Dependencies / size | Last update | Verification |
 |---|---|---|---|---|---|---|
 | <name> | plugin / repo / article | <...> | <...> | <...> | <...> | README verified / not verified |
+
+## Appendix: candidate screening (relevance scoring)
+
+| Candidate | Relevance | Freshness | Substance | Total | Verdict |
+|---|---|---|---|---|---|
+| <name> | 4 | 5 | 4 | 13 | selected |
+| <name> | 2 | 3 | 3 | 8 | dropped |
 
 ## Tools & sources
 
