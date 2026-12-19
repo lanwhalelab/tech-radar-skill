@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术雷达 · 四象限视图</title>
+<style>
+  :root{
+    --bg:#f4f0e6; --panel:#fbf9f2; --ink:#22201b; --muted:#6f6a5d;
+    --line:#d7d0be; --accent:#2f5d50; --accent-ink:#fdfcf8; --warn:#9a3b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+  header{padding:28px 24px 8px;max-width:1240px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13.5px;max-width:820px}
+  main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;max-width:1240px;margin:16px auto 40px;padding:0 24px}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+  h2{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:22px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  h2:first-child{margin-top:0}
+  textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:12.5px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--ink);resize:vertical;min-height:130px}
+  button,.btn{cursor:pointer;font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:7px 14px;display:inline-flex;align-items:center;gap:6px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button:hover,.btn:hover{border-color:var(--accent)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .toolbar input[type=file]{display:none}
+  .row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .msg{font-size:13px;color:var(--warn)}
+  .hint{font-size:12.5px;color:var(--muted);margin-bottom:8px;min-height:1.2em}
+  #chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .item{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .item a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+  .item a:hover{color:var(--accent);border-color:var(--accent)}
+  .item .meta{color:var(--muted);font-size:12.5px;flex:1 1 160px}
+  .item select{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px}
+  footer{max-width:1240px;margin:0 auto;padding:0 24px 36px;color:var(--muted);font-size:12.5px}
+  footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>技术雷达 · 四象限视图</h1>
+  <p>把 <code>记录.md</code> 的内容粘进来（或选文件上传），生成「插件 / 仓库 / 文章 / 圈外 × 采纳 / 试用 / 评估 / 暂缓」的雷达图。单文件离线，不联网、不上传任何内容。</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>导入记录</h2>
+    <div class="toolbar">
+      <label class="btn">选择 记录.md 文件<input type="file" id="fileInput" accept=".md,.txt,text/markdown,text/plain"></label>
+      <button type="button" id="btnSample">用示例</button>
+      <button type="button" id="btnClear">清空</button>
+    </div>
+    <textarea id="input" placeholder="- 插件｜名字｜https://…｜一句话｜值得看"></textarea>
+    <div class="row">
+      <button type="button" id="btnRender" class="primary">生成雷达</button>
+      <span id="msg" class="msg"></span>
+    </div>
+    <h2>条目（可改圈层）</h2>
+    <div id="list"></div>
+  </section>
+  <section class="panel">
+    <h2>四象限雷达</h2>
+    <div id="summary" class="hint"></div>
+    <div id="chart"></div>
+    <div class="legend" id="legend"></div>
+    <div class="legend" id="ringLegend"></div>
+  </section>
+</main>
+<footer>
+  <p>状态映射：已安装 → 采纳；值得看 / 值得读 → 试用；先记着 → 评估；已放弃 / 暂缓 → 暂缓；读不懂默认评估，可在左侧逐条改。圈层是手动整理，不是自动评级。</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  var QUADS = [
+    { id: 'plugin', label: '插件', en: 'Plugins', color: '#2f5d50', start: -90, end: 0 },
+    { id: 'repo', label: '仓库', en: 'Repos', color: '#8a5a2b', start: 0, end: 90 },
+    { id: 'article', label: '文章', en: 'Articles', color: '#38566e', start: 90, end: 180 },
+    { id: 'offbeat', label: '圈外', en: 'Offbeat', color: '#8a3b2b', start: 180, end: 270 }
+  ];
+  var RINGS = [
+    { id: 'adopt', label: '采纳', en: 'Adopt', inner: 0, outer: 110, mid: 62 },
+    { id: 'trial', label: '试用', en: 'Trial', inner: 110, outer: 200, mid: 155 },
+    { id: 'assess', label: '评估', en: 'Assess', inner: 200, outer: 290, mid: 245 },
+    { id: 'hold', label: '暂缓', en: 'Hold', inner: 290, outer: 380, mid: 335 }
+  ];
+  var STATUS_RE = /(已安装|采纳|adopt|已放弃|放弃|暂缓|别装|hold|先记着|评估|assess|考虑|值得看|值得读|试用|trial)/i;
+  var SAMPLE = [
+    '# 技术雷达 · 已推荐记录',
+    '',
+    '## 2026-12-19（示例）',
+    '- 插件｜示例插件 A｜https://example.com/a｜一个本地批处理小工具｜值得看',
+    '- 插件｜示例插件 B｜https://example.com/b｜已经装上的示例插件｜已安装',
+    '- 仓库｜示例仓库 A｜https://example.com/c｜纯代码生成的小游戏｜先记着',
+    '- 仓库｜示例仓库 B｜https://example.com/d｜试过但放下的仓库｜已放弃',
+    '- 文章｜示例文章 A｜https://example.com/e｜一篇方法文章｜值得读',
+    '- 文章｜示例文章 B｜https://example.com/f｜留着以后看｜先记着',
+    '- 圈外文章｜示例圈外 A｜https://example.com/g｜不沾边的有趣东西｜值得读',
+    '- 圈外文章｜示例圈外 B｜https://example.com/h｜不太合适｜已放弃'
+  ].join('\n');
+
+  var items = [];
+
+  function $(id) { return document.getElementById(id); }
+
+  function normalizeRing(status) {
+    var s = String(status || '');
+    if (/已安装|采纳|adopt/i.test(s)) return 'adopt';
+    if (/已放弃|放弃|暂缓|别装|hold/i.test(s)) return 'hold';
+    if (/先记着|评估|assess|考虑/i.test(s)) return 'assess';
+    if (/值得|试用|trial/i.test(s)) return 'trial';
+    return 'assess';
+  }
+
+  function quadrantOf(type) {
+    var t = String(type || '');
+    if (/圈外|offbeat/i.test(t)) return 'offbeat';
+    if (/插件|plugin/i.test(t)) return 'plugin';
+    if (/仓库|repo|项目/i.test(t)) return 'repo';
+    return 'article';
+  }
+
+  function parseRecord(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var s = line.trim();
+      if (!/^[-*]\s+/.test(s)) return;
+      var body = s.replace(/^[-*]\s+/, '');
+      var parts = body.split(/\s*[｜|]\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length; });
+      if (parts.length < 2) return;
+      var type = parts[0], name = parts[1], link = '', note = '', status = '';
+      var linkIdx = -1;
+      for (var i = 2; i < parts.length; i++) {
+        if (/^https?:\/\//i.test(parts[i])) { link = parts[i]; linkIdx = i; break; }
+      }
+      if (linkIdx === -1) {
+        if (parts.length >= 3) {
+          var rest0 = parts.slice(2);
+          if (rest0.length === 1 && STATUS_RE.test(rest0[0])) status = rest0[0];
+          else note = rest0.join(' · ');
+        }
+      } else {
+        var rest = parts.slice(linkIdx + 1);
+        if (rest.length === 1) {
+          if (STATUS_RE.test(rest[0])) status = rest[0]; else note = rest[0];
+        } else if (rest.length >= 2) {
+          status = rest[rest.length - 1];
+          note = rest.slice(0, -1).join(' · ');
+        }
+      }
+      out.push({
+        type: type, name: name, link: link, note: note, status: status,
+        ring: normalizeRing(status), quadrant: quadrantOf(type)
+      });
+    });
+    return out;
+  }
+
+  function renderChart() {
+    var box = $('chart');
+    var NS = 'http://www.w3.org/2000/svg';
+    var W = 900, H = 960, cx = 450, cy = 470, maxR = 380;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '技术雷达四象限图');
+
+    var bounds = [110, 200, 290, 380];
+    var fills = ['#e7efe9', '#efebdf', '#e8eef2', '#f4e9e4'];
+    for (var bi = bounds.length - 1; bi >= 0; bi--) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', bounds[bi]);
+      c.setAttribute('fill', fills[bi]);
+      c.setAttribute('stroke', '#cfc7b4'); c.setAttribute('stroke-width', '1');
+      svg.appendChild(c);
+    }
+    [[cx, cy - maxR, cx, cy + maxR], [cx - maxR, cy, cx + maxR, cy]].forEach(function (p) {
+      var l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', p[0]); l.setAttribute('y1', p[1]);
+      l.setAttribute('x2', p[2]); l.setAttribute('y2', p[3]);
+      l.setAttribute('stroke', '#b9b19c'); l.setAttribute('stroke-width', '1');
+      svg.appendChild(l);
+    });
+
+    var labelPos = {
+      plugin: [cx + 262, cy - 292],
+      repo: [cx + 262, cy + 315],
+      article: [cx - 262, cy + 315],
+      offbeat: [cx - 262, cy - 292]
+    };
+    QUADS.forEach(function (q) {
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', labelPos[q.id][0]);
+      t.setAttribute('y', labelPos[q.id][1]);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '13');
+      t.setAttribute('font-weight', '700');
+      t.setAttribute('letter-spacing', '1');
+      t.setAttribute('fill', q.color);
+      t.textContent = q.label + ' · ' + q.en;
+      svg.appendChild(t);
+    });
+
+    // ring labels along the east boundary line, small text just above the line
+    RINGS.forEach(function (ring) {
+      var tx = cx + ring.outer - 58, ty = cy - 7;
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', tx); t.setAttribute('y', ty);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '10.5');
+      t.setAttribute('fill', '#6f6a5d');
+      t.textContent = ring.label + ' ' + ring.en;
+      svg.appendChild(t);
+    });
+
+    var byQuad = {};
+    items.forEach(function (it) { (byQuad[it.quadrant] = byQuad[it.quadrant] || []).push(it); });
+
+    QUADS.forEach(function (q) {
+      var list = byQuad[q.id] || [];
+      RINGS.forEach(function (ring) {
+        var group = list.filter(function (it) { return it.ring === ring.id; });
+        if (!group.length) return;
+        var n = group.length;
+        group.forEach(function (it, i) {
+          var frac = (i + 1) / (n + 1);
+          var angDeg = q.start + (q.end - q.start) * frac;
+          var ang = angDeg * Math.PI / 180;
+          var rr = ring.mid + (ring.id === 'adopt' ? 0 : (i % 2 === 0 ? -8 : 8));
+          var x = cx + rr * Math.cos(ang);
+          var y = cy + rr * Math.sin(ang);
+
+          var g = document.createElementNS(NS, 'g');
+          g.setAttribute('class', 'item-dot');
+          var title = document.createElementNS(NS, 'title');
+          title.textContent = it.name + (it.note ? ' — ' + it.note : '') + (it.status ? ' [' + it.status + ']' : '');
+          g.appendChild(title);
+          var dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '5.5');
+          dot.setAttribute('fill', q.color);
+          dot.setAttribute('stroke', '#fbf9f2'); dot.setAttribute('stroke-width', '1.5');
+          g.appendChild(dot);
+          var label = document.createElementNS(NS, 'text');
+          var short = it.name.length > 16 ? it.name.slice(0, 15) + '…' : it.name;
+          var isLeft = Math.cos(ang) < -0.15;
+          var isTopHalf = Math.sin(ang) < -0.3;
+          label.setAttribute('x', x + (isLeft ? -9 : 9));
+          label.setAttribute('y', y + (isTopHalf ? -8 : 4));
+          label.setAttribute('text-anchor', isLeft ? 'end' : 'start');
+          label.setAttribute('font-size', '12');
+          label.setAttribute('fill', '#22201b');
+          label.textContent = short;
+          g.appendChild(label);
+
+          if (it.link && /^https?:\/\//i.test(it.link)) {
+            var a = document.createElementNS(NS, 'a');
+            a.setAttribute('href', it.link);
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener');
+            a.appendChild(g);
+            svg.appendChild(a);
+          } else {
+            svg.appendChild(g);
+          }
+        });
+      });
+    });
+
+    box.innerHTML = '';
+    box.appendChild(svg);
+  }
+
+  function renderSummary() {
+    var qCount = {}, rCount = {};
+    items.forEach(function (it) {
+      qCount[it.quadrant] = (qCount[it.quadrant] || 0) + 1;
+      rCount[it.ring] = (rCount[it.ring] || 0) + 1;
+    });
+    var qs = QUADS.map(function (q) { return q.label + ' ' + (qCount[q.id] || 0); }).join(' · ');
+    var rs = RINGS.map(function (r) { return r.label + ' ' + (rCount[r.id] || 0); }).join(' · ');
+    $('summary').textContent = items.length
+      ? '共 ' + items.length + ' 条 ｜ ' + qs + ' ｜ ' + rs
+      : '还没有条目——粘贴记录或点「用示例」。';
+  }
+
+  function renderLegends() {
+    var lg = $('legend');
+    QUADS.forEach(function (q) {
+      var sp = document.createElement('span');
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = q.color;
+      sp.appendChild(dot);
+      sp.appendChild(document.createTextNode(q.label + ' ' + q.en));
+      lg.appendChild(sp);
+    });
+    $('ringLegend').textContent = '内圈 → 外圈：采纳 Adopt（内）→ 试用 Trial → 评估 Assess → 暂缓 Hold（外）；状态映射见页脚。';
+  }
+
+  function renderList() {
+    var box = $('list');
+    box.innerHTML = '';
+    if (!items.length) { box.textContent = '（空）'; return; }
+    items.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.className = 'item';
+      if (it.link && /^https?:\/\//i.test(it.link)) {
+        var a = document.createElement('a');
+        a.href = it.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = it.name;
+        row.appendChild(a);
+      } else {
+        var sp = document.createElement('span');
+        sp.style.fontWeight = '600';
+        sp.textContent = it.name;
+        row.appendChild(sp);
+      }
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = it.type + (it.note ? ' · ' + it.note : '') + (it.status ? ' · ' + it.status : '');
+      row.appendChild(meta);
+      var sel = document.createElement('select');
+      sel.setAttribute('aria-label', it.name);
+      RINGS.forEach(function (r) {
+        var o = document.createElement('option');
+        o.value = r.id;
+        o.textContent = r.label + ' / ' + r.en;
+        if (it.ring === r.id) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', function () {
+        items[idx].ring = sel.value;
+        renderSummary();
+        renderChart();
+      });
+      row.appendChild(sel);
+      box.appendChild(row);
+    });
+  }
+
+  function renderAll(text) {
+    items = parseRecord(text);
+    $('msg').textContent = items.length ? '' : '没解析到条目——每行要像「- 插件｜名字｜链接｜一句话｜值得看」。';
+    renderSummary();
+    renderList();
+    renderChart();
+  }
+
+  function init() {
+    renderLegends();
+    $('btnRender').addEventListener('click', function () { renderAll($('input').value); });
+    $('btnSample').addEventListener('click', function () { $('input').value = SAMPLE; renderAll(SAMPLE); });
+    $('btnClear').addEventListener('click', function () { $('input').value = ''; renderAll(''); });
+    $('fileInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        $('input').value = String(reader.result || '');
+        renderAll($('input').value);
+      };
+      reader.readAsText(f, 'utf-8');
+    });
+    renderSummary();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }
+
+  globalThis.__radarView = {
+    parseRecord: parseRecord,
+    normalizeRing: normalizeRing,
+    quadrantOf: quadrantOf
+  };
+})();
+</script>
+</body>
+</html>
