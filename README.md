@@ -25,14 +25,19 @@ tech-radar-skill/
 ├── README.en.md                 英文说明
 ├── config.example.json          配置示例（全部字段）
 ├── radar-form.html              单文件配置界面（离线、不联网、中英可切换）
+├── radar-view.html              四象限雷达视图（离线；导入 记录.md）
 ├── preview.png                  配置界面截图
+├── preview-radar.png            四象限视图截图
 ├── LICENSE
+├── scripts/
+│   └── fetch-sources.mjs        GitHub Trending / Hacker News 抓取（Node 18+，零依赖）
 ├── references/
 │   ├── setup-and-schedule.md    首次启用 / 创建定时任务的规则与各环境做法
 │   ├── style-guide.md           观点式写法 + 反信息茧房
+│   ├── sources.md               信源分层 / 相关度打分 / 扩展来源
 │   ├── report-template.md       日报模板
 │   ├── record-template.md       记录模板
-│   └── en/                      上面四份的英文版
+│   └── en/                      上面五份的英文版
 └── examples/
     ├── example-report.md        虚构的示例日报（中文，看格式用）
     └── example-report.en.md     英文版虚构示例
@@ -88,6 +93,20 @@ tech-radar-skill/
 
 - **DSH**：`schedule_create` 可把任务写进当前对话（`target: this_session`），`prompt` 里引用本 skill 的 `SKILL.md` 路径和配置文件路径。
 - **其他 agent**：有定时/loop/cron 能力的按同样原则（先预览 → 用户同意 → 再建）；没有的就输出可复制的任务文本，让用户手动建。
+
+## 增强能力
+
+- **信源分层**：一手 / 官方源优先于社区源、二手转述；详见 `references/sources.md`。
+- **多源**：随附 `scripts/fetch-sources.mjs`（Node 18+，零依赖）可抓 GitHub Trending 与 Hacker News：
+  ```
+  node scripts/fetch-sources.mjs trending --lang javascript --since weekly
+  node scripts/fetch-sources.mjs hn --query "three.js" --min-points 50 --hours 48
+  ```
+- **相关度打分**：每个候选按 相关 / 新鲜 / 料实 各 1–5 分，排序取前，打分明细写进日报附录。
+- **数据时间戳**：日报开头标「数据截至 YYYY-MM-DD HH:MM」。
+- **四象限视图**：记录攒多了以后，把 `记录.md` 粘贴/上传到 `radar-view.html`（离线单文件），生成「插件 / 仓库 / 文章 / 圈外 × 采纳 / 试用 / 评估 / 暂缓」雷达图，可逐条改圈层。
+
+![四象限视图](preview-radar.png)
 
 ## 安全与隐私
 
