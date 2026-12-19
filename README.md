@@ -1,120 +1,125 @@
-# 技术雷达 · Tech Radar Skill
+# Tech Radar · Tech Radar Skill
 
-**中文** | [English](README.en.md)
+**English** | [中文](README.zh.md)
 
-一个给 AI 读的「定时技术雷达」skill：按你填的方面，定期逛 GitHub、插件商店和文章，挑出值得一看的东西，写成观点式日报，并记下推荐过的条目避免重复。**只推荐，不安装。**
+A "scheduled tech radar" skill for AI agents: based on the topics you choose, it periodically browses GitHub, plugin registries, and articles, picks out things worth a look, writes an opinion-style daily report, and keeps a record of what was recommended so it doesn't repeat itself. **Recommend only, never install.**
 
-装好后 AI 读到它会先问你**关注哪些方面、每天几点跑**，然后展示将要创建的定时任务——你回一句「同意」，它才会把任务写进当前对话的自动化任务里。
+After installing, the AI will first ask which topics you want to follow and what time it should run, then show you the scheduled task it is about to create — it only writes that task into the current conversation's automation after you reply "agree".
 
-## 它每条推荐长什么样
+## What each issue looks like
 
-正文是观点式，不是表格：
+The body is opinion-style, not tables:
 
-- 每天 2–3 条跟你关注方向相关的 + 至少 1 条「圈外」（随机领域的，不硬扯和你的关系）；周日再加 1 条反信息茧房。
-- 每条：是什么 → 对你有什么用 → 建议看不看（可以先别装）。
-- 风险压成一句，链接跟名字后面；许可证 / 依赖 / 更新时间 / 核对情况放日报附录。
-- 结尾留一句可选跟进。
+- Each issue: 2–3 items related to your topics + at least 1 "offbeat" item (from a random unrelated domain, no forced connection to your interests); plus 1 extra anti-echo-chamber item on Sundays.
+- Each item: what it is → what it could mean for you → whether to look (you can say "don't install yet").
+- Risks in one sentence, link right after the name; license / dependencies / last update / verification go in the report appendix.
+- Ends with one optional follow-up line.
 
-## 目录
+## Directory
 
 ```
 tech-radar-skill/
-├── SKILL.md                     给 AI 读的主文档（中文）
-├── SKILL.en.md                  给 AI 读的主文档（英文）
-├── README.md                    这份说明
-├── README.en.md                 英文说明
-├── config.example.json          配置示例（全部字段）
-├── radar-form.html              单文件配置界面（离线、不联网、中英可切换）
-├── radar-view.html              四象限雷达视图（离线；导入 记录.md）
-├── preview.png                  配置界面截图
-├── preview-radar.png            四象限视图截图
+├── SKILL.md                     Chinese skill doc (for AI)
+├── SKILL.en.md                  English skill doc (for AI)
+├── README.md                    English README (this file, shown on GitHub by default)
+├── README.zh.md                 Chinese README
+├── config.example.json          Full config example
+├── radar-form.html              Single-file config builder (offline, zh/en switchable)
+├── radar-view.html              Four-quadrant radar view (offline; imports 记录.md)
+├── preview.png                  Screenshot of the config builder
+├── preview-radar.png            Screenshot of the four-quadrant view
 ├── LICENSE
 ├── scripts/
-│   └── fetch-sources.mjs        GitHub Trending / Hacker News 抓取（Node 18+，零依赖）
+│   └── fetch-sources.mjs        GitHub Trending / Hacker News fetchers (Node 18+, zero deps)
 ├── references/
-│   ├── setup-and-schedule.md    首次启用 / 创建定时任务的规则与各环境做法
-│   ├── style-guide.md           观点式写法 + 反信息茧房
-│   ├── sources.md               信源分层 / 相关度打分 / 扩展来源
-│   ├── report-template.md       日报模板
-│   ├── record-template.md       记录模板
-│   └── en/                      上面五份的英文版
+│   ├── setup-and-schedule.md    First-time onboarding / scheduling rules (zh)
+│   ├── style-guide.md           Opinion style + anti-echo-chamber (zh)
+│   ├── sources.md               Source tiers / relevance scoring / extra sources (zh)
+│   ├── report-template.md       Daily report template (zh)
+│   ├── record-template.md       Recommendation record template (zh)
+│   └── en/
+│       ├── setup-and-schedule.md
+│       ├── style-guide.md
+│       ├── sources.md
+│       ├── report-template.md
+│       └── record-template.md
 └── examples/
-    ├── example-report.md        虚构的示例日报（中文，看格式用）
-    └── example-report.en.md     英文版虚构示例
+    ├── example-report.md        Chinese fictional example
+    └── example-report.en.md     English fictional example
 ```
 
-## 安装
+## Install
 
-- **DSH**：把本目录复制到 `~/.dsh/skills/tech-radar/`（或工作区 `.dsh/skills/tech-radar/`）。
-- **其他能读 `SKILL.md` 的 agent**：放进它的 skill 目录，或直接把 `SKILL.md` 丢给它读。
-- 不需要安装任何插件，也不依赖任何运行时库。
+- **DSH**: copy this directory to `~/.dsh/skills/tech-radar/` (or `.dsh/skills/tech-radar/` in your workspace).
+- **Other agents that read `SKILL.md`**: put it in their skill directory, or hand `SKILL.md` (or `SKILL.en.md` for English) directly to the agent.
+- No plugins to install, no runtime dependencies.
 
-## 首次启用
+## First-time setup
 
-1. 对 AI 说「启用技术雷达」/「帮我开个技术雷达」。
-2. AI 会说明要把这件事做成定时任务，并**先问你两件事**：**想关注哪些方面（可多选，也支持自定义或打开 `radar-form.html` 填）**、**每天几点跑（默认 21:30、本地时区；想换直接说，像 08:00、12:30）**；然后展示将要创建的任务。
-3. **你回复「同意」后**它才创建（按你选的时间）：
-   - 有定时任务能力的环境（比如 DSH 的 `schedule_create`）→ 直接写进当前对话的自动化任务；
-   - 没有的环境 → AI 给你一段可复制的任务文本，你手动加到系统计划任务 / cron / GitHub Actions。
-4. 想换关注的方面：直接告诉 AI，或打开 `radar-form.html` 填好把提示词发给它。
-5. 之后每次触发按流程跑，不会再问你「要不要开自动化」。
+1. Tell your AI "set up a tech radar" (or "启用技术雷达").
+2. The AI says it will make this a scheduled task and **first asks you two things**: **which topics to follow** (multi-select presets, custom topics, or use `radar-form.html`) and **what time to run** (default 21:30, local timezone; say e.g. 08:00 or 12:30 to change). Then it shows the task it is about to create.
+3. **Only after you reply "agree"** does it create the task (at your chosen time):
+   - Environments with scheduling tools (like DSH's `schedule_create`) → it writes the task into the current conversation's automation;
+   - Environments without one → it gives you a copyable task prompt to add to Task Scheduler / cron / GitHub Actions yourself.
+4. To change topics or time later: just tell the AI, or open `radar-form.html`.
+5. From then on each trigger runs the flow; it won't ask "want automation?" again.
 
-## 界面
+## Config builder UI
 
-![配置界面](preview.png)
+![Config builder](preview.png)
 
-双击 `radar-form.html`（单文件、离线、不联网）：
+Open `radar-form.html` (single file, offline, no network):
 
-- 右上角 **中文 / EN** 切换整个界面和生成的启用提示词语言（`language` 字段也会跟着变）；
-- 勾选/填写想要的方面、每期条数、圈外条数、频率与时间、投递目标等；
-- 点「生成」→ 得到 `tech-radar.config.json` 和一段可直接贴给 AI 的启用提示词。
+- Switch 中文 / EN in the top-right corner;
+- Tick/fill topics, items per issue, offbeat count, frequency, time, delivery target, etc.;
+- Click Generate → get `tech-radar.config.json` and an enable prompt to paste to your AI.
 
-## 配置
+## Config
 
-字段见 `config.example.json`：
+See `config.example.json`:
 
-| 字段 | 说明 |
+| Field | Meaning |
 |---|---|
-| `interests[]` | 关注的方面：`label` 名称、`keywords` 搜索关键词 |
-| `rotation` | `rotate` 按星期轮换方面 / `all` 每天覆盖全部方面 |
-| `offbeat` | `per_issue` 每期圈外条数、`sunday_extra` 周日是否加 1 条、`exploration_theme` 可选探索主题 |
-| `report` | 相关条数上下限、总条数上下限、风格、输出目录、是否写元数据附录 |
-| `exclude_keywords` | 不想看到的词，命中即跳过 |
-| `schedule` | 频率（daily / weekdays / weekly + weekday）、时间、时区、投递目标（this_session / new / new_once） |
+| `interests[]` | Topics to follow: `label` name, `keywords` search terms |
+| `rotation` | `rotate` rotate topics by weekday / `all` cover every topic each run |
+| `offbeat` | `per_issue` offbeat count, `sunday_extra` add 1 on Sundays, `exploration_theme` optional weekly theme |
+| `report` | Related min/max, total min/max, style, output dir, metadata appendix on/off |
+| `exclude_keywords` | Words to skip (any match is excluded) |
+| `schedule` | Frequency (daily / weekdays / weekly + weekday), time, timezone, delivery target (this_session / new / new_once) |
 
-## 输出
+## Output
 
-默认写在工作区 `tech-radar/` 下（可在表单或配置里改 `report.output_dir`）：
+Written under the workspace `tech-radar/` by default (change `report.output_dir` in the form or config):
 
-- `日报-YYYYMMDD.md` —— 当日观点式推荐 + 元数据附录
-- `记录.md` —— 已推荐条目清单，避免重复
+- `日报-YYYYMMDD.md` — the issue (opinion-style body + metadata appendix; the file name stays Chinese for compatibility)
+- `记录.md` — list of past recommendations, used for de-duplication
 
-## 平台适配
+## Platform notes
 
-- **DSH**：`schedule_create` 可把任务写进当前对话（`target: this_session`），`prompt` 里引用本 skill 的 `SKILL.md` 路径和配置文件路径。
-- **其他 agent**：有定时/loop/cron 能力的按同样原则（先预览 → 用户同意 → 再建）；没有的就输出可复制的任务文本，让用户手动建。
+- **DSH (DeepSeek Harness)**: `schedule_create` can write the task into the current conversation (`target: this_session`); its `prompt` references this skill's `SKILL.en.md` path and the config path.
+- **Other agents**: if they have scheduling / loop / cron abilities, follow the same rule (preview → user agrees → create); if not, output a copyable task prompt for the user to add manually.
 
-## 增强能力
+## Enhancements
 
-- **信源分层**：一手 / 官方源优先于社区源、二手转述；详见 `references/sources.md`。
-- **多源**：随附 `scripts/fetch-sources.mjs`（Node 18+，零依赖）可抓 GitHub Trending 与 Hacker News：
+- **Source tiers**: official / primary sources before community sources before secondary write-ups; see `references/en/sources.md`.
+- **Extra sources**: bundled `scripts/fetch-sources.mjs` (Node 18+, zero deps) fetches GitHub Trending and Hacker News:
   ```
   node scripts/fetch-sources.mjs trending --lang javascript --since weekly
   node scripts/fetch-sources.mjs hn --query "three.js" --min-points 50 --hours 48
   ```
-- **相关度打分**：每个候选按 相关 / 新鲜 / 料实 各 1–5 分，排序取前，打分明细写进日报附录。
-- **数据时间戳**：日报开头标「数据截至 YYYY-MM-DD HH:MM」。
-- **四象限视图**：记录攒多了以后，把 `记录.md` 粘贴/上传到 `radar-view.html`（离线单文件），生成「插件 / 仓库 / 文章 / 圈外 × 采纳 / 试用 / 评估 / 暂缓」雷达图，可逐条改圈层。
+- **Relevance scoring**: score each candidate 1–5 on relevance / freshness / substance, sort and pick the top; the scoring table goes in the report appendix.
+- **Data timestamp**: the report starts with "Data as of YYYY-MM-DD HH:MM".
+- **Four-quadrant view**: once the record grows, paste/upload `记录.md` into `radar-view.html` (offline single file) to get a "plugins / repos / articles / offbeat × adopt / trial / assess / hold" radar; change rings per item on the page.
 
-![四象限视图](preview-radar.png)
+![Four-quadrant view](preview-radar.png)
 
-## 安全与隐私
+## Safety & privacy
 
-- 只调研推荐：绝不安装、启用、改配置。
-- 定时任务只在用户明确同意后创建；用户拒绝或没回应就不建。
-- 本仓库不含任何个人资料；`radar-form.html` 不联网、不上传任何内容；运行时只读你的配置。
-- AI 的联网搜索受它所在环境的安全策略约束。
+- Research and recommend only: never install, enable, or change config.
+- A scheduled task is created only after explicit user consent; if the user declines or doesn't answer, nothing is created.
+- This repo contains no personal data; `radar-form.html` makes no network calls and uploads nothing; at runtime the skill only reads your config.
+- Web access is subject to the security policy of the environment the AI runs in.
 
-## 许可
+## License
 
 MIT
