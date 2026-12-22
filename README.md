@@ -2,6 +2,8 @@
 
 **English** | [中文](README.zh.md)
 
+**Also listed on [Agensi](https://www.agensi.io/skills/tech-radar-daily-opinionated-tech-digest) (free).**
+
 A "scheduled tech radar" skill for AI agents: based on the topics you choose, it periodically browses GitHub, plugin registries, and articles, picks out things worth a look, writes an opinion-style daily report, and keeps a record of what was recommended so it doesn't repeat itself. **Recommend only, never install.**
 
 After installing, the AI will first ask which topics you want to follow and what time it should run, then show you the scheduled task it is about to create — it only writes that task into the current conversation's automation after you reply "agree".
