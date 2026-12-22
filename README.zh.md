@@ -2,6 +2,8 @@
 
 **中文** | [English](README.md)
 
+**也在 [Agensi](https://www.agensi.io/skills/tech-radar-daily-opinionated-tech-digest) 上架（免费）。**
+
 一个给 AI 读的「定时技术雷达」skill：按你填的方面，定期逛 GitHub、插件商店和文章，挑出值得一看的东西，写成观点式日报，并记下推荐过的条目避免重复。**只推荐，不安装。**
 
 装好后 AI 读到它会先问你**关注哪些方面、每天几点跑**，然后展示将要创建的定时任务——你回一句「同意」，它才会把任务写进当前对话的自动化任务里。
